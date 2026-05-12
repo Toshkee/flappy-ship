@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Flappy Ship</string>
+    <string name="title_activity_main">Flappy Ship</string>
+    <string name="package_name">com.pirateflappy.ship</string>
+    <string name="custom_url_scheme">com.pirateflappy.ship</string>
+</resources>
