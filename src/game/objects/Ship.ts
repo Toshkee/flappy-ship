@@ -11,12 +11,12 @@ export class Ship {
         this.sprite.setCollideWorldBounds(false);
 
         const body = this.sprite.body as Physics.Arcade.Body;
-        body.setMaxVelocityY(600);
+        body.setMaxVelocityY(750);
     }
 
     flap() {
         if (this.dead) return;
-        (this.sprite.body as Physics.Arcade.Body).setVelocityY(-420);
+        (this.sprite.body as Physics.Arcade.Body).setVelocityY(-490);
     }
 
     die() {
@@ -37,6 +37,6 @@ export class Ship {
     update() {
         if (this.dead) return;
         const body = this.sprite.body as Physics.Arcade.Body;
-        this.sprite.angle = PhaserMath.Clamp(body.velocity.y * 0.05, -30, 60);
+        this.sprite.angle = PhaserMath.Clamp(body.velocity.y * 0.08, -25, 70);
     }
 }

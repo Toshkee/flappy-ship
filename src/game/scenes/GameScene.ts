@@ -21,6 +21,7 @@ export class GameScene extends Scene {
     private bgCliffs: GameObjects.TileSprite;
     private bgOcean: GameObjects.TileSprite;
     private exhaustEmitter: ParticleEmitter;
+    private lastGapY: number | null;
 
     constructor() {
         super('Game');
@@ -31,6 +32,7 @@ export class GameScene extends Scene {
         this.gameOver = false;
         this.started = false;
         this.obstacleList = [];
+        this.lastGapY = null;
         this.idleStartTime = this.time.now;
 
         // Parallax background layers — back to front
@@ -104,13 +106,12 @@ export class GameScene extends Scene {
 
             this.exhaustEmitter.emitting = true;
 
-            this.time.delayedCall(1200, () => this.spawnObstacle());
             this.obstacleTimer = this.time.addEvent({
-                delay: 2000,
+                delay: 1300,
                 callback: this.spawnObstacle,
                 callbackScope: this,
                 loop: true,
-                startAt: 800,
+                startAt: 600,
             });
         }
 
@@ -130,12 +131,28 @@ export class GameScene extends Scene {
     private spawnObstacle() {
         if (this.gameOver) return;
 
-        const gapY = PhaserMath.Between(180, 500);
+        // Wider playable range so gaps vary in height, not clustered around mid-screen.
+        // Bounds derived from GAP_SIZE=165, top-of-screen safety, and ocean at y=684.
+        const MIN_GAP_Y = 170;
+        const MAX_GAP_Y = 580;
+        // Per-spawn jump cap keeps consecutive gaps reachable for the ship.
+        const MAX_DELTA = 220;
+
+        let gapY: number;
+        if (this.lastGapY === null) {
+            gapY = PhaserMath.Between(MIN_GAP_Y, MAX_GAP_Y);
+        } else {
+            const lo = Math.max(MIN_GAP_Y, this.lastGapY - MAX_DELTA);
+            const hi = Math.min(MAX_GAP_Y, this.lastGapY + MAX_DELTA);
+            gapY = PhaserMath.Between(lo, hi);
+        }
+        this.lastGapY = gapY;
+
         const obstacle = new Obstacle(this, this.obstacleGroup, gapY);
         this.obstacleList.push(obstacle);
 
-        // ~1600ms for obstacle to travel from spawn (x=420) to ship (x=100) at 200px/s
-        this.time.delayedCall(1600, () => {
+        // ~1230ms for obstacle to travel from spawn (x=420) to ship (x=100) at 260px/s
+        this.time.delayedCall(1230, () => {
             if (!this.gameOver) {
                 this.score++;
                 this.scoreText.setText(String(this.score));

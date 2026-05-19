@@ -16,7 +16,7 @@ const StartGame = (parent: string) => {
         physics: {
             default: 'arcade',
             arcade: {
-                gravity: { x: 0, y: 800 },
+                gravity: { x: 0, y: 1350 },
                 debug: false,
             },
         },

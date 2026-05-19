@@ -15,103 +15,139 @@ export class Preloader extends Scene {
     }
 
     private generateBackground() {
-        // Sky — deep night gradient with moon
+        // Sky — golden hour: deep amber up top fading to bright gold near horizon.
+        // Painted as horizontal strips because Phaser's fillGradientStyle is ignored by fillRect.
         const skyGfx = this.add.graphics();
-        skyGfx.fillGradientStyle(0x07091f, 0x07091f, 0x0e1f4a, 0x0e1f4a, 1);
-        skyGfx.fillRect(0, 0, 390, 844);
+        const skyH = 844;
+        const skyTop  = { r: 0xc2, g: 0x4a, b: 0x1f };  // deep amber
+        const skyBot  = { r: 0xff, g: 0xd2, b: 0x4a };  // bright gold
+        const stripH = 4;
+        for (let y = 0; y < skyH; y += stripH) {
+            const t = y / skyH;
+            const r = Math.round(skyTop.r + (skyBot.r - skyTop.r) * t);
+            const g = Math.round(skyTop.g + (skyBot.g - skyTop.g) * t);
+            const b = Math.round(skyTop.b + (skyBot.b - skyTop.b) * t);
+            skyGfx.fillStyle((r << 16) | (g << 8) | b, 1);
+            skyGfx.fillRect(0, y, 390, stripH);
+        }
 
-        // Moon
-        skyGfx.fillStyle(0xfff5cc, 1);
-        skyGfx.fillCircle(330, 60, 36);
-        skyGfx.fillStyle(0x0e1f4a, 1);
-        skyGfx.fillCircle(318, 48, 33);
+        // Warm haze band near horizon
+        skyGfx.fillStyle(0xffae3b, 0.35);
+        skyGfx.fillRect(0, 500, 390, 344);
 
-        // Nebula tint (subtle)
-        skyGfx.fillStyle(0x3a2f5f, 0.15);
-        skyGfx.fillRect(0, 0, 390, 400);
+        // Setting sun — large soft glow
+        skyGfx.fillStyle(0xffd870, 0.35);
+        skyGfx.fillCircle(310, 150, 90);
+        skyGfx.fillStyle(0xffe89a, 0.55);
+        skyGfx.fillCircle(310, 150, 64);
+        skyGfx.fillStyle(0xfff6c8, 0.85);
+        skyGfx.fillCircle(310, 150, 44);
+        skyGfx.fillStyle(0xffffff, 1);
+        skyGfx.fillCircle(310, 150, 28);
 
         skyGfx.generateTexture('sky', 390, 844);
         skyGfx.destroy();
 
-        // Stars — tiling layer of scattered stars
-        const starsGfx = this.add.graphics();
-        starsGfx.fillStyle(0xffffff, 0.9);
-        // Generate ~40 stars at random positions within the 390×200 canvas
-        const starPositions = [
-            [28, 38], [82, 18], [148, 58], [198, 28], [242, 52],
-            [178, 14], [58, 78], [118, 44], [260, 22], [48, 110],
-            [160, 90], [210, 100], [280, 70], [350, 50], [90, 130],
-            [15, 150], [370, 170], [120, 160], [310, 40], [50, 180],
-            [200, 180], [330, 110], [270, 140], [140, 170], [380, 100],
-            [32, 15], [180, 165], [220, 35], [100, 125], [340, 155],
-            [60, 45], [250, 165], [170, 45], [300, 85], [70, 165],
-            [220, 110], [130, 35], [290, 170], [40, 95], [360, 60],
+        // "Stars" layer — repurposed as distant seagulls (tiny V shapes)
+        const birdsGfx = this.add.graphics();
+        birdsGfx.lineStyle(1.5, 0x2a2a3a, 0.55);
+        const birds: [number, number, number][] = [
+            [40, 30, 6], [120, 55, 5], [200, 22, 7], [275, 68, 5],
+            [340, 40, 6], [80, 110, 5], [170, 130, 6], [250, 100, 5],
+            [310, 150, 7], [55, 165, 5], [220, 175, 6], [360, 120, 5],
         ];
-        for (const [sx, sy] of starPositions) {
-            starsGfx.fillRect(sx, sy, 1, 1);
+        for (const [x, y, s] of birds) {
+            birdsGfx.beginPath();
+            birdsGfx.moveTo(x - s, y);
+            birdsGfx.lineTo(x, y - s * 0.5);
+            birdsGfx.lineTo(x + s, y);
+            birdsGfx.strokePath();
         }
-        // Add some larger stars (2×2)
-        starsGfx.fillStyle(0xccddff, 0.6);
-        starsGfx.fillRect(25, 55, 2, 2);
-        starsGfx.fillRect(345, 85, 2, 2);
-        starsGfx.fillRect(110, 140, 2, 2);
-        starsGfx.fillRect(260, 30, 2, 2);
+        birdsGfx.generateTexture('stars', 390, 200);
+        birdsGfx.destroy();
 
-        starsGfx.generateTexture('stars', 390, 200);
-        starsGfx.destroy();
-
-        // Cliffs — jagged silhouette hills
+        // Cliffs — golden-hour island silhouettes
         const cliffsGfx = this.add.graphics();
-        cliffsGfx.fillStyle(0x0a1628, 1);
+
+        // Distant island silhouette (back layer)
+        cliffsGfx.fillStyle(0x2a1a2e, 1);
         cliffsGfx.beginPath();
-        cliffsGfx.moveTo(0, 0);
-        cliffsGfx.lineTo(0, 130);
-        cliffsGfx.lineTo(35, 90);
-        cliffsGfx.lineTo(70, 140);
-        cliffsGfx.lineTo(110, 60);
-        cliffsGfx.lineTo(160, 120);
-        cliffsGfx.lineTo(210, 50);
-        cliffsGfx.lineTo(260, 110);
-        cliffsGfx.lineTo(310, 40);
-        cliffsGfx.lineTo(350, 100);
-        cliffsGfx.lineTo(390, 70);
-        cliffsGfx.lineTo(390, 0);
+        cliffsGfx.moveTo(0, 260);
+        cliffsGfx.lineTo(0, 150);
+        cliffsGfx.lineTo(40, 130);
+        cliffsGfx.lineTo(90, 110);
+        cliffsGfx.lineTo(150, 95);
+        cliffsGfx.lineTo(210, 105);
+        cliffsGfx.lineTo(270, 120);
+        cliffsGfx.lineTo(330, 100);
+        cliffsGfx.lineTo(390, 130);
+        cliffsGfx.lineTo(390, 260);
         cliffsGfx.closePath();
         cliffsGfx.fillPath();
 
-        // Lighter cliff layer on top
-        cliffsGfx.fillStyle(0x111f38, 1);
+        // Sandy beach strip (warmed by sunset)
+        cliffsGfx.fillStyle(0xd9924a, 1);
         cliffsGfx.beginPath();
-        cliffsGfx.moveTo(0, 50);
-        cliffsGfx.lineTo(0, 180);
-        cliffsGfx.lineTo(50, 140);
-        cliffsGfx.lineTo(100, 170);
-        cliffsGfx.lineTo(150, 100);
-        cliffsGfx.lineTo(200, 150);
-        cliffsGfx.lineTo(250, 80);
-        cliffsGfx.lineTo(300, 160);
-        cliffsGfx.lineTo(340, 120);
-        cliffsGfx.lineTo(390, 140);
+        cliffsGfx.moveTo(0, 260);
+        cliffsGfx.lineTo(0, 200);
+        cliffsGfx.lineTo(60, 195);
+        cliffsGfx.lineTo(130, 205);
+        cliffsGfx.lineTo(200, 198);
+        cliffsGfx.lineTo(280, 207);
+        cliffsGfx.lineTo(350, 200);
+        cliffsGfx.lineTo(390, 205);
         cliffsGfx.lineTo(390, 260);
-        cliffsGfx.lineTo(0, 260);
         cliffsGfx.closePath();
         cliffsGfx.fillPath();
+
+        // Palm trees — trunks then fronds
+        const palms: [number, number][] = [
+            [55, 200], [125, 205], [195, 198], [265, 207], [335, 200],
+        ];
+        for (const [px, py] of palms) {
+            // Trunk — dark silhouette
+            cliffsGfx.fillStyle(0x1a0e1c, 1);
+            cliffsGfx.fillRect(px - 2, py - 50, 4, 50);
+            cliffsGfx.fillRect(px - 3, py - 30, 6, 4);
+            cliffsGfx.fillRect(px - 3, py - 15, 6, 4);
+
+            // Fronds — dark silhouette against the golden sky
+            cliffsGfx.fillStyle(0x1a0e1c, 1);
+            const top = py - 52;
+            cliffsGfx.fillTriangle(px, top, px - 22, top - 4, px - 18, top + 8);
+            cliffsGfx.fillTriangle(px, top, px + 22, top - 4, px + 18, top + 8);
+            cliffsGfx.fillTriangle(px, top, px - 14, top - 16, px - 4, top - 6);
+            cliffsGfx.fillTriangle(px, top, px + 14, top - 16, px + 4, top - 6);
+
+            // Coconuts
+            cliffsGfx.fillCircle(px - 3, top + 3, 2);
+            cliffsGfx.fillCircle(px + 3, top + 3, 2);
+        }
 
         cliffsGfx.generateTexture('cliffs', 390, 260);
         cliffsGfx.destroy();
 
-        // Ocean — deep teal with wave lines
+        // Ocean — golden water reflecting the sunset (strip-based gradient)
         const oceanGfx = this.add.graphics();
-        oceanGfx.fillStyle(0x04364f, 1);
-        oceanGfx.fillRect(0, 0, 390, 160);
+        const oceanH = 160;
+        const ocTop = { r: 0xc4, g: 0x6a, b: 0x2a };  // burnt gold
+        const ocBot = { r: 0x4a, g: 0x1f, b: 0x3a };  // deep dusk purple
+        for (let y = 0; y < oceanH; y += 2) {
+            const t = y / oceanH;
+            const r = Math.round(ocTop.r + (ocBot.r - ocTop.r) * t);
+            const g = Math.round(ocTop.g + (ocBot.g - ocTop.g) * t);
+            const b = Math.round(ocTop.b + (ocBot.b - ocTop.b) * t);
+            oceanGfx.fillStyle((r << 16) | (g << 8) | b, 1);
+            oceanGfx.fillRect(0, y, 390, 2);
+        }
 
-        // Foam/wave lines
-        oceanGfx.lineStyle(1, 0xffffff, 0.3);
+        // Foam/wave lines — gold shimmer
+        oceanGfx.lineStyle(1.5, 0xffe89a, 0.55);
         for (let i = 0; i < 4; i++) {
-            const baseY = 30 + i * 40;
+            const baseY = 25 + i * 38;
             oceanGfx.beginPath();
-            for (let x = 0; x <= 390; x += 30) {
-                const y = baseY + Math.sin(x * 0.02) * 6;
+            for (let x = 0; x <= 390; x += 24) {
+                const y = baseY + Math.sin(x * 0.025) * 5;
                 if (x === 0) {
                     oceanGfx.moveTo(x, y);
                 } else {
@@ -121,19 +157,39 @@ export class Preloader extends Scene {
             oceanGfx.strokePath();
         }
 
+        // Sun glint reflection column under the sun (centered around x=310)
+        oceanGfx.fillStyle(0xfff2c2, 0.55);
+        oceanGfx.fillEllipse(310, 20, 80, 5);
+        oceanGfx.fillEllipse(310, 50, 64, 4);
+        oceanGfx.fillEllipse(310, 85, 50, 4);
+        oceanGfx.fillEllipse(310, 120, 38, 4);
+
         oceanGfx.generateTexture('ocean', 390, 160);
         oceanGfx.destroy();
 
-        // Clouds — dark translucent wisps for mid-distance parallax layer
+        // Clouds — warm gold-tinged clouds catching the sunset
         const cloudsGfx = this.add.graphics();
-        cloudsGfx.fillStyle(0x1a2a4f, 0.55);
-        const cloudShapes: [number, number, number, number][] = [
-            [10, 18, 100, 38], [90, 5, 78, 32], [148, 22, 108, 42],
-            [238, 8, 88, 36], [308, 20, 82, 40], [0, 38, 48, 28],
-            [360, 14, 30, 32],
+        cloudsGfx.fillStyle(0xffc878, 0.9);
+        const cloudPuffs: [number, number, number][] = [
+            // Cloud 1
+            [30, 40, 18], [50, 32, 22], [72, 36, 18], [92, 42, 16],
+            // Cloud 2
+            [150, 28, 16], [172, 22, 20], [196, 28, 18], [216, 34, 14],
+            // Cloud 3
+            [270, 48, 20], [296, 40, 24], [322, 44, 20], [346, 50, 16],
         ];
-        for (const [x, y, w, h] of cloudShapes) {
-            cloudsGfx.fillRoundedRect(x, y, w, h, 16);
+        for (const [x, y, r] of cloudPuffs) {
+            cloudsGfx.fillCircle(x, y, r);
+        }
+        // Shadowed underside (purple-ish dusk tone)
+        cloudsGfx.fillStyle(0x6b3a52, 0.6);
+        for (const [x, y, r] of cloudPuffs) {
+            cloudsGfx.fillCircle(x, y + r * 0.4, r * 0.7);
+        }
+        // Bright sunlit tops
+        cloudsGfx.fillStyle(0xfff2c2, 1);
+        for (const [x, y, r] of cloudPuffs) {
+            cloudsGfx.fillCircle(x, y - r * 0.2, r * 0.75);
         }
         cloudsGfx.generateTexture('clouds', 390, 100);
         cloudsGfx.destroy();

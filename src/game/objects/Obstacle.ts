@@ -2,8 +2,8 @@ import { Physics, Scene } from 'phaser';
 import { GAME_WIDTH } from '../constants';
 
 const OBSTACLE_HEIGHT = 920;
-const OBSTACLE_SPEED = -200;
-const GAP_SIZE = 260;
+const OBSTACLE_SPEED = -260;
+const GAP_SIZE = 165;
 
 export class Obstacle {
     private top: Physics.Arcade.Image;
